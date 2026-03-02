@@ -1,0 +1,10 @@
+httpx
+asyncio
+rich
+pydantic
+scipy
+pyyaml
+python-dotenv
+pytest
+pytest-asyncio
+questionary
