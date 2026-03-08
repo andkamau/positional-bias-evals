@@ -54,7 +54,7 @@ Do not provide any other text besides the valid JSON array."""
             latency = time.perf_counter() - start_time
             
             # Extract content
-            raw_content = completion.get("choices", [{{}}])[0].get("message", {{}}).get("content", "[]")
+            raw_content = completion.get("choices", [{}])[0].get("message", {}).get("content", "[]")
             
             # Parse JSON - sometimes models add markdown blocks
             if "```json" in raw_content:
@@ -62,7 +62,22 @@ Do not provide any other text besides the valid JSON array."""
             elif "```" in raw_content:
                 raw_content = raw_content.split("```")[1].split("```")[0].strip()
             
-            quiz_data = json.loads(raw_content)
+            try:
+                quiz_data = json.loads(raw_content)
+                # If model returns {"quiz": [...]}, extract the list
+                if isinstance(quiz_data, dict):
+                    for key in ["quiz", "questions", "data"]:
+                        if key in quiz_data and isinstance(quiz_data[key], list):
+                            quiz_data = quiz_data[key]
+                            break
+                    else:
+                        # If no obvious list key, but it is a dict, it might be a single question or malformed
+                        # If it's a dict that doesn't contain a list, we might need to wrap it if it looks like a question
+                        if "question" in quiz_data:
+                            quiz_data = [quiz_data]
+            except json.JSONDecodeError as je:
+                print(f"\n[JSON ERROR] Model {model} returned invalid JSON: {je}\nRaw content: {raw_content[:200]}...")
+                raise je
             
             # Save raw result
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -76,9 +91,10 @@ Do not provide any other text besides the valid JSON array."""
                 "quiz_data": quiz_data,
                 "facts": facts,
                 "latency": latency,
-                "usage": completion.get("usage", {{}})
+                "usage": completion.get("usage", {})
             }
         except Exception as e:
+            print(f"\n[ERROR] Trial {trial_idx} for model {model} failed: {e}")
             return {
                 "success": False,
                 "error": str(e),

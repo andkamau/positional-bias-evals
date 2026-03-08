@@ -1,15 +1,9 @@
 models:
-  - id: google/gemini-flash-1.5
-    name: Gemini 1.5 Flash (Fast & Cheap)
+  - id: google/gemini-flash-3-flash-preview
+    name: Gemini 3 Flash Preview
   - id: openai/gpt-4o-mini
     name: GPT-4o Mini (OpenAI Efficiency)
-  - id: anthropic/claude-3-haiku
-    name: Claude 3 Haiku (Anthropic Speed)
-  - id: meta-llama/llama-3.1-8b-instruct
-    name: Llama 3.1 8B (Meta Open Weights)
-  - id: mistralai/mistral-7b-instruct
-    name: Mistral 7B (Mistral Open Weights)
-  - id: anthropic/claude-3.5-sonnet
-    name: Claude 3.5 Sonnet (State of the Art)
+  - id: anthropic/claude-4.6-sonnet-20260217
+    name: Claude 3 Sonnet 4.6
   - id: openai/gpt-4o
     name: GPT-4o (OpenAI Flagship)

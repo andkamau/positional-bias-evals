@@ -23,7 +23,7 @@ def create_histogram(dist: dict) -> str:
     for label in ["A", "B", "C", "D"]:
         val = dist.get(label, 0)
         filled = int((val / max_val) * bar_width) if max_val > 0 else 0
-        bars.append(f"{label}: [{'#' * filled}{' ' * (bar_width - filled)}]")
+        bars.append(f"{label}: \[[cyan]{'■' * filled}[/cyan]{' ' * (bar_width - filled)}]")
     return "\n".join(bars)
 
 async def dry_run(models: list, runner: EvalRunner, api_key: str = None):
@@ -86,10 +86,10 @@ async def main():
         choices.append(questionary.Separator())
         choices.append(questionary.Choice(title="Custom Model ID...", value="custom"))
 
-        selected = questionary.checkbox(
+        selected = await questionary.checkbox(
             "Select models to evaluate:",
             choices=choices
-        ).ask()
+        ).ask_async()
 
         if not selected:
             console.print("[yellow]No models selected. Exiting.[/yellow]")
@@ -97,7 +97,7 @@ async def main():
 
         if "custom" in selected:
             selected.remove("custom")
-            custom_id = questionary.text("Enter custom OpenRouter model ID (e.g. 'openai/gpt-4o'):").ask()
+            custom_id = await questionary.text("Enter custom OpenRouter model ID (e.g. 'openai/gpt-4o'):").ask_async()
             if custom_id:
                 selected.append(custom_id)
         
@@ -133,7 +133,7 @@ async def main():
         # Instead we'll implement the run logic here or modify Runner to take a callback
         # Let's just use run_all_evals for now and update progress once at the end or in chunks
         results = await runner.run_all_evals(concurrency=args.concurrency)
-        progress.update(task, completed=len(models) * args.trials)
+        progress.update(task, completed=len(models_to_run) * args.trials)
 
     console.print()
     console.print(Panel(Align.center(Text("🏆 Positional Bias Leaderboard", style="bold yellow"))))
